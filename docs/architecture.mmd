@@ -1,0 +1,9 @@
+flowchart TD
+ U[User Browser] -->|HTTPS| CF[CloudFront]
+ CF -->|OAC| S3[(Private S3)]
+ U --> COG[Cognito]
+ COG -->|JWT| API[API Gateway]
+ API --> L[Python Lambda]
+ L --> D[(DynamoDB)]
+ L --> CW[CloudWatch Logs]
+ IAM[IAM least privilege] -.-> L

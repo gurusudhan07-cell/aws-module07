@@ -1,0 +1,42 @@
+name: Deploy TaskFlow Cloud to AWS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['frontend/**','backend/**','template.yaml','.github/workflows/deploy.yml']
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  deploy:
+    if: ${{ vars.AWS_DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: aws-actions/setup-sam@v2
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Build and deploy infrastructure
+        run: |
+          sam build --template-file template.yaml
+          sam deploy --stack-name taskflow-cloud-module07 --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset --parameter-overrides AllowedOrigin='*'
+      - name: Restrict API CORS to CloudFront and redeploy
+        run: |
+          SITE_URL=$(aws cloudformation describe-stacks --stack-name taskflow-cloud-module07 --query "Stacks[0].Outputs[?OutputKey=='WebsiteUrl'].OutputValue | [0]" --output text)
+          sam deploy --stack-name taskflow-cloud-module07 --resolve-s3 --capabilities CAPABILITY_IAM --no-confirm-changeset --no-fail-on-empty-changeset --parameter-overrides AllowedOrigin="$SITE_URL"
+      - name: Configure frontend and publish to S3
+        run: |
+          BUCKET=$(aws cloudformation describe-stacks --stack-name taskflow-cloud-module07 --query "Stacks[0].Outputs[?OutputKey=='SiteBucketName'].OutputValue | [0]" --output text)
+          DIST=$(aws cloudformation describe-stacks --stack-name taskflow-cloud-module07 --query "Stacks[0].Outputs[?OutputKey=='CloudFrontDistributionId'].OutputValue | [0]" --output text)
+          API=$(aws cloudformation describe-stacks --stack-name taskflow-cloud-module07 --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue | [0]" --output text)
+          POOL=$(aws cloudformation describe-stacks --stack-name taskflow-cloud-module07 --query "Stacks[0].Outputs[?OutputKey=='UserPoolId'].OutputValue | [0]" --output text)
+          CLIENT=$(aws cloudformation describe-stacks --stack-name taskflow-cloud-module07 --query "Stacks[0].Outputs[?OutputKey=='UserPoolClientId'].OutputValue | [0]" --output text)
+          REGION="${{ vars.AWS_REGION }}"
+          printf 'window.TASKFLOW_CONFIG = { mode: "aws", region: "%s", apiUrl: "%s", userPoolId: "%s", userPoolClientId: "%s" };\n' "$REGION" "$API" "$POOL" "$CLIENT" > frontend/config.js
+          aws s3 sync frontend/ "s3://$BUCKET/" --delete
+          aws cloudfront create-invalidation --distribution-id "$DIST" --paths "/*"

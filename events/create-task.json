@@ -1,0 +1,20 @@
+{
+  "version": "2.0",
+  "routeKey": "POST /tasks",
+  "rawPath": "/tasks",
+  "requestContext": {
+    "http": {
+      "method": "POST",
+      "path": "/tasks"
+    },
+    "authorizer": {
+      "jwt": {
+        "claims": {
+          "sub": "sample-user-123"
+        }
+      }
+    }
+  },
+  "body": "{\"title\": \"Prepare cloud deployment demo\", \"description\": \"Record a short walkthrough.\", \"priority\": \"high\", \"status\": \"active\", \"dueDate\": \"2027-01-20\"}",
+  "isBase64Encoded": false
+}

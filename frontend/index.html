@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111a30"><meta name="description" content="TaskFlow Cloud — a secure, cloud-ready task management workspace.">
+<title>TaskFlow Cloud — Work, in flow.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css"><script src="./config.js"></script><script defer src="./app.js"></script>
+</head><body>
+<div class="glow glow-a"></div><div class="glow glow-b"></div>
+<div class="shell">
+<aside class="sidebar"><a class="brand" href="#"><span class="brand-icon">T</span><span>taskflow<span class="brand-accent">cloud</span></span></a>
+<p class="side-label">WORKSPACE</p><nav class="nav"><button class="nav-link active" data-filter="all">▦ &nbsp; Overview</button><button class="nav-link" data-filter="active">◷ &nbsp; In progress</button><button class="nav-link" data-filter="completed">✓ &nbsp; Completed</button></nav>
+<div class="side-bottom"><div class="cloud-note"><span class="spark">✦</span><b>Stay in sync</b><p>Switch to AWS mode to access tasks across devices.</p><small id="mode-label">LOCAL DEMO</small></div><div class="profile"><span class="avatar" id="avatar">G</span><div><b id="profile-name">Guest workspace</b><small id="profile-subtitle">Local session</small></div><button id="signout-btn" class="icon-btn hidden" aria-label="Sign out">↗</button></div></div></aside>
+<main class="main">
+<header class="topbar"><div><p class="eyebrow">YOUR WORKSPACE <i></i></p><h1>Good work starts with <em>clarity.</em></h1></div><div class="top-actions"><span class="mode-pill" id="mode-pill">● Local demo</span><button class="btn-primary" id="add-task-top">＋ New task</button></div></header>
+<section class="welcome"><div><p class="eyebrow" id="date-label">YOUR OVERVIEW</p><h2>Here's your focus today.</h2><p>A calmer way to move important work forward.</p></div><span class="week-chip">✧ &nbsp; Make progress, one task at a time</span></section>
+<section class="stats">
+<article class="stat"><div>Total tasks <span class="stat-icon violet">▤</span></div><strong id="stat-total">0</strong><small>Across your workspace</small></article>
+<article class="stat"><div>In progress <span class="stat-icon blue">◷</span></div><strong id="stat-active">0</strong><small>Ready for your focus</small></article>
+<article class="stat"><div>Completed <span class="stat-icon green">✓</span></div><strong id="stat-done">0</strong><small>Wins worth celebrating</small></article>
+<article class="stat"><div>Completion <span class="stat-icon orange">↗</span></div><strong id="stat-rate">0%</strong><small>Progress so far</small></article>
+</section>
+<section class="layout"><div class="panel tasks-panel"><div class="panel-head"><div><p class="eyebrow">TASK MANAGER</p><h2 id="list-title">All tasks <span id="task-count">0</span></h2></div><div class="tools"><label class="search">⌕ <input id="search-input" type="search" placeholder="Search tasks..." aria-label="Search tasks"></label><select id="sort-select" aria-label="Sort tasks"><option value="newest">Newest</option><option value="priority">Priority</option><option value="due">Due date</option></select></div></div>
+<div id="task-list" class="task-list"></div><div id="empty-state" class="empty"><div class="empty-symbol">✦</div><h3>Your next win starts here.</h3><p>Add a task and turn an idea into progress.</p><button class="btn-soft" id="empty-add">＋ Create your first task</button></div></div>
+<aside class="right"><div class="panel focus"><p class="eyebrow">A LITTLE MOMENTUM</p><div class="orbit"><span>✦</span></div><h3>Progress over perfection.</h3><p>Small steps, consistently taken, create meaningful results.</p><div class="track"><span id="progress-bar"></span></div><div class="progress-label"><span>Workspace progress</span><b id="progress-caption">0%</b></div></div><div class="panel tip"><span>✧</span><div><b>Focus tip</b><p>Pick one important task and give it your full attention for 25 minutes.</p></div></div></aside></section>
+<footer><span>© 2027 TaskFlow Cloud</span><span>Built for focus. Designed for flow.</span><span id="sync-status">Local data stays in this browser.</span></footer>
+</main></div>
+<div class="backdrop hidden" id="task-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><form class="modal" id="task-form"><button type="button" class="close" id="modal-close" aria-label="Close">×</button><p class="eyebrow">MAKE IT HAPPEN</p><h2 id="modal-title">Create a task</h2><p class="muted">Give your next step a name and a little direction.</p><input type="hidden" id="task-id">
+<label>Task title<input id="task-title" maxlength="120" required placeholder="e.g. Finish the project README"></label><label>Description<textarea id="task-description" maxlength="1000" rows="3" placeholder="What does success look like?"></textarea></label>
+<div class="form-row"><label>Priority<select id="task-priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></label><label>Due date<input id="task-due" type="date"></label></div>
+<label>Status<select id="task-status"><option value="active">In progress</option><option value="completed">Completed</option></select></label><div class="modal-actions"><button type="button" class="btn-soft" id="cancel-task">Cancel</button><button type="submit" class="btn-primary">Save task →</button></div></form></div>
+<section class="auth-overlay hidden" id="auth-overlay"><div class="auth-card"><a class="brand auth-brand"><span class="brand-icon">T</span><span>taskflow<span class="brand-accent">cloud</span></span></a><p class="eyebrow">SECURE CLOUD WORKSPACE</p><h2 id="auth-heading">Your work, everywhere.</h2><p class="muted" id="auth-description">Create an account or sign in to sync tasks securely with AWS.</p>
+<div class="auth-tabs"><button class="auth-tab active" data-auth-tab="signin">Sign in</button><button class="auth-tab" data-auth-tab="signup">Create account</button></div>
+<form id="auth-form"><label>Email<input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></label><label id="confirm-wrap" class="hidden">Email confirmation code<input id="auth-code" inputmode="numeric" placeholder="Enter the code sent to your email"></label><button class="btn-primary auth-submit" id="auth-submit" type="submit">Sign in securely →</button></form>
+<p class="auth-note" id="auth-note">Your account is managed by Amazon Cognito. This screen appears only in AWS mode.</p><button class="text-btn" id="back-local">← Return to local demo</button></div></section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body></html>

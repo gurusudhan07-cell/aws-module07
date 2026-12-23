@@ -1,0 +1,19 @@
+{
+  "version": "2.0",
+  "routeKey": "GET /tasks",
+  "rawPath": "/tasks",
+  "requestContext": {
+    "http": {
+      "method": "GET",
+      "path": "/tasks"
+    },
+    "authorizer": {
+      "jwt": {
+        "claims": {
+          "sub": "sample-user-123"
+        }
+      }
+    }
+  },
+  "isBase64Encoded": false
+}
